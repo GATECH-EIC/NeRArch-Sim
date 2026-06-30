@@ -1,0 +1,178 @@
+{
+  "accelerator_name": "Lumina",
+  "accelerator_type": "3DGS Accelerator with Radiance Caching",
+  "hardware_modules": {
+    "nru_array": {
+      "module_type": "VOLUME_RENDERING",
+      "implementation": "nru_frontend_backend",
+      "count": 1,
+      "specifications": {
+        "pe_per_nru": 4,
+        "pe_stages": 3,
+        "alpha_threshold": 0.00392,
+        "record_length": 5,
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 12,
+        "throughput_ops_per_cycle": 256.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 10000,
+        "power_uw": 4000
+      }
+    },
+    "lumincache": {
+      "module_type": "BLENDING",
+      "implementation": "radiance_cache",
+      "count": 1,
+      "specifications": {
+        "associativity": 4,
+        "sets": 1024,
+        "tag_bytes": 10,
+        "value_bytes": 6,
+        "replacement_policy": "pseudo_lru",
+        "coverage_tiles": "4x4"
+      },
+      "performance": {
+        "latency_cycles": 2,
+        "throughput_ops_per_cycle": 64.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 112000,
+        "power_uw": 15000
+      }
+    },
+    "lumincore": {
+      "module_type": "BLENDING",
+      "implementation": "lumincore_rasterizer",
+      "count": 1,
+      "specifications": {
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 8,
+        "throughput_ops_per_cycle": 512.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 1150000,
+        "power_uw": 180000
+      }
+    },
+    "culling_conversion_unit": {
+      "module_type": "SAMPLING",
+      "implementation": "frustum_culling_projection",
+      "count": 1,
+      "specifications": {
+        "tile_size": 16,
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 128,
+        "throughput_ops_per_cycle": 16.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 170000,
+        "power_uw": 140000
+      }
+    },
+    "sorting_unit": {
+      "module_type": "SORTING",
+      "implementation": "depth_sort",
+      "count": 1,
+      "performance": {
+        "latency_cycles": 64,
+        "throughput_ops_per_cycle": 8.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 15000,
+        "power_uw": 14000
+      }
+    }
+  },
+  "memory_model_version": 2,
+  "sram_blocks": [
+    {"id": "feature_buffer", "unit": "NRU", "size_kb": 176, "banks": 16, "read_ports": 3, "write_ports": 2, "read_bw_gbps": 2048.0, "write_bw_gbps": 1024.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 309408, "static_power_uw": 8588.8, "dynamic_power_uw": 103136.0},
+    {"id": "lumincache_sram", "unit": "CACHE", "size_kb": 52, "banks": 4, "read_ports": 2, "write_ports": 2, "read_bw_gbps": 1024.0, "write_bw_gbps": 512.0, "read_latency_cycles": 1, "write_latency_cycles": 1, "area_um2": 91416, "static_power_uw": 2537.6, "dynamic_power_uw": 30472.0},
+    {"id": "output_buffer", "unit": "NRU", "size_kb": 6, "banks": 2, "read_ports": 1, "write_ports": 2, "read_bw_gbps": 512.0, "write_bw_gbps": 512.0, "read_latency_cycles": 1, "write_latency_cycles": 1, "area_um2": 10548, "static_power_uw": 292.8, "dynamic_power_uw": 3516.0},
+    {"id": "gaussian_input_fifo", "unit": "DMA", "size_kb": 8, "banks": 1, "read_ports": 1, "write_ports": 1, "read_bw_gbps": 512.0, "write_bw_gbps": 512.0, "read_latency_cycles": 1, "write_latency_cycles": 1, "area_um2": 14064, "static_power_uw": 390.4, "dynamic_power_uw": 4688.0}
+  ],
+  "memory_bindings": {
+    "SAMPLING": {
+      "read": [
+        "gaussian_input_fifo"
+      ],
+      "write": [
+        "feature_buffer"
+      ]
+    },
+    "SORTING": {
+      "read": [
+        "feature_buffer"
+      ],
+      "write": [
+        "feature_buffer"
+      ]
+    },
+    "VOLUME_RENDERING": {
+      "read": [
+        "feature_buffer",
+        "lumincache_sram"
+      ],
+      "write": [
+        "lumincache_sram",
+        "output_buffer"
+      ]
+    },
+    "BLENDING": {
+      "read": [
+        "feature_buffer",
+        "lumincache_sram"
+      ],
+      "write": [
+        "lumincache_sram",
+        "output_buffer"
+      ]
+    }
+  },
+  "memory_hierarchy": {
+    "main_memory": {
+      "type": "LPDDR3",
+      "size_gb": 8,
+      "bandwidth_gbps": 25.6,
+      "latency_cycles": 200
+    }
+  },
+  "interconnect": {
+    "topology": "bus",
+    "protocol": "AXI4",
+    "performance": {
+      "latency_cycles": 2,
+      "bandwidth_gbps": 128.0
+    }
+  },
+  "system_specifications": {
+    "target_frequency_mhz": 1000,
+    "supply_voltage_v": 0.8,
+    "technology_node_nm": 28,
+    "target_fps": 90,
+    "sram_io": {
+      "granule_bytes": 64,
+      "read_bw_gbps": 2048.0,
+      "write_bw_gbps": 2048.0,
+      "read_latency_cycles": 2,
+      "write_latency_cycles": 2
+    }
+  },
+  "validation_metrics": {
+    "modeling_accuracy_percent": 7.8,
+    "reference_area_mm2": 1.05,
+    "reference_fps": 218,
+    "reproduced_fps": 201
+  }
+}

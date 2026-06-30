@@ -1,0 +1,153 @@
+{
+  "accelerator_name": "Instant3D",
+  "accelerator_type": "Grid-based Training Accelerator",
+  "hardware_modules": {
+    "feed_forward_read_mapper": {
+      "module_type": "ENCODING",
+      "implementation": "frm",
+      "count": 1,
+      "specifications": {
+        "hash_table_entries": 524288,
+        "feature_dimensions": 2,
+        "num_levels": 16,
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 8,
+        "throughput_ops_per_cycle": 64.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 232000,
+        "power_uw": 200000,
+        "memory_kb": 256
+      }
+    },
+    "backprop_update_merger": {
+      "module_type": "ENCODING",
+      "implementation": "bum",
+      "count": 1,
+      "specifications": {
+        "merge_strategy": "hierarchical",
+        "update_buffer_size": 4096,
+        "gradient_precision": "fp32",
+        "weight_precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 16,
+        "throughput_ops_per_cycle": 32.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 1503000,
+        "power_uw": 700000,
+        "memory_kb": 512
+      }
+    },
+    "mlp_units": {
+      "module_type": "FIELD_COMPUTATION",
+      "implementation": "systolic_array",
+      "count": 1,
+      "specifications": {
+        "array_size": "16x16",
+        "network_depth": 2,
+        "hidden_dimensions": 64,
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 32,
+        "throughput_ops_per_cycle": 256.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 1721000,
+        "power_uw": 1000000,
+        "memory_kb": 128
+      }
+    }
+  },
+  "memory_model_version": 2,
+  "sram_blocks": [
+    {"id": "hash_table_buffer", "unit": "HASH_ENCODE", "size_kb": 1024, "banks": 32, "read_ports": 2, "write_ports": 2, "read_bw_gbps": 2048.0, "write_bw_gbps": 2048.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 1800192, "static_power_uw": 49971.2, "dynamic_power_uw": 600064.0},
+    {"id": "gradient_buffer", "unit": "BUM", "size_kb": 512, "banks": 16, "read_ports": 2, "write_ports": 2, "read_bw_gbps": 1024.0, "write_bw_gbps": 1024.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 900096, "static_power_uw": 24985.6, "dynamic_power_uw": 300032.0},
+    {"id": "feature_buffer", "unit": "FRM", "size_kb": 256, "banks": 8, "read_ports": 2, "write_ports": 2, "read_bw_gbps": 1024.0, "write_bw_gbps": 1024.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 450048, "static_power_uw": 12492.8, "dynamic_power_uw": 150016.0},
+    {"id": "mlp_weight_buffer", "unit": "MLP", "size_kb": 256, "banks": 8, "read_ports": 2, "write_ports": 1, "read_bw_gbps": 1024.0, "write_bw_gbps": 512.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 450048, "static_power_uw": 12492.8, "dynamic_power_uw": 150016.0}
+  ],
+  "memory_bindings": {
+    "ENCODING": {
+      "read": [
+        "hash_table_buffer",
+        "feature_buffer"
+      ],
+      "write": [
+        "feature_buffer",
+        "hash_table_buffer",
+        "gradient_buffer"
+      ]
+    },
+    "FIELD_COMPUTATION": {
+      "read": [
+        "feature_buffer",
+        "mlp_weight_buffer"
+      ],
+      "write": [
+        "feature_buffer",
+        "gradient_buffer"
+      ]
+    }
+  },
+  "interconnect": {
+    "type": "asymmetric_noc",
+    "topology": "butterfly",
+    "forward_bandwidth_gbps": 256,
+    "backward_bandwidth_gbps": 512,
+    "latency_cycles": 3
+  },
+  "memory_hierarchy": {
+    "l1_cache": {
+      "size_kb": 256,
+      "associativity": 8,
+      "line_size_bytes": 64,
+      "latency_cycles": 1
+    },
+    "l2_cache": {
+      "size_kb": 2048,
+      "associativity": 16,
+      "line_size_bytes": 64,
+      "latency_cycles": 10
+    },
+    "main_memory": {
+      "type": "HBM2",
+      "size_gb": 32,
+      "bandwidth_gbps": 768.0,
+      "latency_cycles": 200
+    }
+  },
+  "system_specifications": {
+    "target_frequency_mhz": 1000,
+    "technology_node_nm": 28,
+    "max_power_budget_mw": 1900,
+    "sram_io": {
+      "granule_bytes": 64,
+      "read_bw_gbps": 2048.0,
+      "write_bw_gbps": 2048.0,
+      "read_latency_cycles": 2,
+      "write_latency_cycles": 2
+    }
+  },
+  "validation_metrics": {
+    "reference_power_mw": 1900,
+    "reference_time_s_per_scene": 1.6,
+    "reference_psnr": 26.0,
+    "reproduced_psnr": 28.3
+  },
+  "training_specific": {
+    "backward_pass_support": true,
+    "asymmetric_architecture": true,
+    "forward_read_mapper": true,
+    "backward_update_merger": true,
+    "gradient_accumulation": true,
+    "mixed_precision": true,
+    "color_density_decomposition": true
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "accelerator_name": "GBU",
+  "accelerator_type": "3DGS Gaussian Blending Unit (edge GPU plug-in)",
+  "hardware_modules": {
+    "row_processing_element": {
+      "module_type": "BLENDING",
+      "implementation": "row_centric_tile_engine",
+      "count": 8,
+      "specifications": {
+        "rows_per_pe": 2,
+        "tile_size": 16,
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 10,
+        "throughput_ops_per_cycle": 64.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 41253,
+        "power_uw": 14227
+      }
+    },
+    "row_generation_engine": {
+      "module_type": "SAMPLING",
+      "implementation": "row_gen",
+      "count": 1,
+      "specifications": {
+        "max_rows": 1024,
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 8,
+        "throughput_ops_per_cycle": 32.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 140000,
+        "power_uw": 40000
+      }
+    },
+    "decomp_binning_engine": {
+      "module_type": "SAMPLING",
+      "implementation": "decomp_bin",
+      "count": 1,
+      "specifications": {
+        "tile_size": 16,
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 16,
+        "throughput_ops_per_cycle": 16.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 100000,
+        "power_uw": 30000
+      }
+    },
+    "step3_render_pe": {
+      "module_type": "BLENDING",
+      "implementation": "standalone_render_pe",
+      "count": 1,
+      "specifications": {
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 12,
+        "throughput_ops_per_cycle": 128.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 900000,
+        "power_uw": 500000
+      }
+    }
+  },
+  "memory_model_version": 2,
+  "sram_blocks": [
+    {"id": "gaussian_reuse_cache", "unit": "CACHE", "size_kb": 32, "banks": 8, "read_ports": 2, "write_ports": 1, "read_bw_gbps": 1024.0, "write_bw_gbps": 512.0, "read_latency_cycles": 1, "write_latency_cycles": 2, "area_um2": 300000, "static_power_uw": 4000.0, "dynamic_power_uw": 40000.0},
+    {"id": "row_buffer", "unit": "TILE", "size_kb": 16, "banks": 4, "read_ports": 2, "write_ports": 2, "read_bw_gbps": 1024.0, "write_bw_gbps": 1024.0, "read_latency_cycles": 1, "write_latency_cycles": 1, "area_um2": 28128, "static_power_uw": 780.8, "dynamic_power_uw": 9376.0},
+    {"id": "row_pixel_buffer", "unit": "TILE", "size_kb": 8, "banks": 2, "read_ports": 1, "write_ports": 1, "read_bw_gbps": 512.0, "write_bw_gbps": 512.0, "read_latency_cycles": 1, "write_latency_cycles": 1, "area_um2": 14064, "static_power_uw": 390.4, "dynamic_power_uw": 4688.0},
+    {"id": "tile_list_buffer", "unit": "DNB", "size_kb": 7, "banks": 2, "read_ports": 1, "write_ports": 1, "read_bw_gbps": 512.0, "write_bw_gbps": 512.0, "read_latency_cycles": 1, "write_latency_cycles": 1, "area_um2": 12306, "static_power_uw": 341.6, "dynamic_power_uw": 4102.0}
+  ],
+  "memory_bindings": {
+    "SAMPLING": {
+      "read": [
+        "gaussian_reuse_cache"
+      ],
+      "write": [
+        "row_buffer",
+        "tile_list_buffer"
+      ]
+    },
+    "BLENDING": {
+      "read": [
+        "row_buffer",
+        "tile_list_buffer",
+        "gaussian_reuse_cache"
+      ],
+      "write": [
+        "row_pixel_buffer",
+        "gaussian_reuse_cache"
+      ]
+    }
+  },
+  "interconnect": {
+    "type": "crossbar",
+    "topology": "full_mesh",
+    "performance": {
+      "latency_cycles": 2,
+      "bandwidth_gbps": 256.0
+    }
+  },
+  "memory_hierarchy": {
+    "l1_cache": {
+      "size_kb": 128,
+      "associativity": 8,
+      "line_size_bytes": 64,
+      "latency_cycles": 1
+    },
+    "l2_cache": {
+      "size_kb": 1024,
+      "associativity": 16,
+      "line_size_bytes": 64,
+      "latency_cycles": 10
+    },
+    "main_memory": {
+      "type": "HBM2",
+      "size_gb": 16,
+      "bandwidth_gbps": 512.0,
+      "latency_cycles": 200
+    }
+  },
+  "system_specifications": {
+    "target_frequency_mhz": 1000,
+    "technology_node_nm": 28,
+    "target_fps": 60,
+    "sram_io": {
+      "granule_bytes": 64,
+      "read_bw_gbps": 1024.0,
+      "write_bw_gbps": 1024.0,
+      "read_latency_cycles": 2,
+      "write_latency_cycles": 2
+    }
+  },
+  "validation_metrics": {
+    "reference_area_mm2": 1.8,
+    "reference_power_mw": 780,
+    "reference_fps": 180,
+    "reproduced_fps": 172
+  }
+}

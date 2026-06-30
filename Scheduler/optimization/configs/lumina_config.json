@@ -1,0 +1,58 @@
+{
+  "name": "lumina_optimization",
+  "description": "Optimization strategies for Lumina accelerator with sorting-sharing and radiance caching",
+  "optimizations": [
+    {
+      "name": "sorting_sharing",
+      "type": "REUSE",
+      "scope": "FRAME_LEVEL",
+      "criteria": "BOUNDARY_BASED",
+      "description": "Reuse sorting results across N consecutive frames via speculative sorting",
+      "parameters": {
+        "sharing_window": 6,
+        "expanded_margin_pixels": 4
+      },
+      "s_comp": 1.0,
+      "r_bytes": 0.167
+    },
+    {
+      "name": "radiance_caching",
+      "type": "REUSE",
+      "scope": "ELEMENT_LEVEL",
+      "criteria": "THRESHOLD_BASED",
+      "description": "Cache ray-Gaussian intersection records; reuse pixel values on cache hit",
+      "parameters": {
+        "record_length": 5,
+        "cache_ways": 4,
+        "cache_sets": 1024,
+        "expected_hit_rate": 0.55
+      },
+      "s_comp": 0.45,
+      "r_bytes": 0.45
+    },
+    {
+      "name": "alpha_pruning",
+      "type": "SKIP",
+      "scope": "ELEMENT_LEVEL",
+      "criteria": "THRESHOLD_BASED",
+      "description": "Skip Gaussians with alpha below threshold (1/255)",
+      "parameters": {
+        "alpha_threshold": 0.00392
+      },
+      "s_comp": 0.7,
+      "r_bytes": 0.7
+    },
+    {
+      "name": "early_termination",
+      "type": "SKIP",
+      "scope": "ELEMENT_LEVEL",
+      "criteria": "THRESHOLD_BASED",
+      "description": "Terminate ray accumulation when transmittance falls below threshold",
+      "parameters": {
+        "transmittance_threshold": 0.0001
+      },
+      "s_comp": 0.8,
+      "r_bytes": 0.8
+    }
+  ]
+}

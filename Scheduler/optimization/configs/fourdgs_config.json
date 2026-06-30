@@ -1,0 +1,52 @@
+{
+  "name": "4dgs_optimization",
+  "description": "Optimization strategies for 4D Gaussian Splatting workloads",
+  "optimizations": [
+    {
+      "name": "temporal_culling",
+      "type": "SKIP",
+      "scope": "ELEMENT_LEVEL",
+      "criteria": "BOUNDARY_BASED",
+      "description": "Filter Gaussians outside the target temporal range",
+      "parameters": {
+        "temporal_keep_ratio": 0.7
+      },
+      "s_comp": 0.7,
+      "r_bytes": 0.7
+    },
+    {
+      "name": "temporal_projection",
+      "type": "REUSE",
+      "scope": "ELEMENT_LEVEL",
+      "criteria": "BOUNDARY_BASED",
+      "description": "Project 4D Gaussians to 3D at target timestamp; downstream pipeline is standard 3DGS",
+      "parameters": {},
+      "s_comp": 1.0,
+      "r_bytes": 1.0
+    },
+    {
+      "name": "alpha_pruning",
+      "type": "SKIP",
+      "scope": "ELEMENT_LEVEL",
+      "criteria": "THRESHOLD_BASED",
+      "description": "Skip Gaussians with negligible alpha contribution",
+      "parameters": {
+        "alpha_threshold": 0.00392
+      },
+      "s_comp": 0.7,
+      "r_bytes": 0.7
+    },
+    {
+      "name": "early_termination",
+      "type": "SKIP",
+      "scope": "ELEMENT_LEVEL",
+      "criteria": "THRESHOLD_BASED",
+      "description": "Terminate ray accumulation when transmittance falls below threshold",
+      "parameters": {
+        "transmittance_threshold": 0.0001
+      },
+      "s_comp": 0.8,
+      "r_bytes": 0.8
+    }
+  ]
+}

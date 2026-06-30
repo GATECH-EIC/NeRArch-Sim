@@ -1,0 +1,25 @@
+{
+  "name": "encoding_field_only",
+  "description": "Enable only encoding/field compute optimizations.",
+  "enabled_optimizations": [
+    "exponential_value_reuse",
+    "restricted_hashing"
+  ],
+  "techniques": [
+    {
+      "name": "exponential_value_reuse",
+      "enabled": true,
+      "requires": {
+        "required_module_types": ["FIELD_COMPUTATION"]
+      }
+    },
+    {
+      "name": "restricted_hashing",
+      "enabled": true,
+      "requires": {
+        "required_module_types": ["ENCODING"]
+      }
+    }
+  ]
+}
+

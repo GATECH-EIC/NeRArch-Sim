@@ -1,0 +1,249 @@
+{
+  "accelerator_name": "CICERO",
+  "accelerator_type": "Neural Rendering Accelerator",
+  "hardware_modules": {
+    "sampling_unit": {
+      "module_type": "SAMPLING",
+      "implementation": "ray_sampler",
+      "count": 1,
+      "specifications": {
+        "sampling_strategy": "uniform",
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 4,
+        "throughput_ops_per_cycle": 8.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 2000,
+        "power_uw": 600,
+        "memory_kb": 4
+      }
+    },
+    "reducer": {
+      "module_type": "ENCODING",
+      "implementation": "tree_reducer",
+      "count": 1,
+      "specifications": {
+        "reduction_levels": 4,
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 8,
+        "throughput_ops_per_cycle": 4.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 557,
+        "power_uw": 181,
+        "memory_kb": 8
+      }
+    },
+    "address_generation": {
+      "module_type": "ENCODING",
+      "implementation": "address_gen",
+      "count": 1,
+      "specifications": {
+        "address_width": 32,
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 8,
+        "throughput_ops_per_cycle": 8.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 2745,
+        "power_uw": 752,
+        "memory_kb": 8
+      }
+    },
+    "npu": {
+      "module_type": "FIELD_COMPUTATION",
+      "implementation": "npu_24x24",
+      "count": 1,
+      "specifications": {
+        "network_depth": 8,
+        "hidden_dimensions": 256,
+        "activation": "relu",
+        "precision": "fp16",
+        "array_size": "24x24"
+      },
+      "performance": {
+        "latency_cycles": 26,
+        "throughput_ops_per_cycle": 576.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 310000,
+        "power_uw": 76000,
+        "memory_kb": 512
+      }
+    },
+    "volume_rendering_unit": {
+      "module_type": "VOLUME_RENDERING",
+      "implementation": "alpha_compositing",
+      "count": 1,
+      "specifications": {
+        "sampling_strategy": "stratified",
+        "max_samples_per_ray": 64,
+        "blending_mode": "alpha_over",
+        "radiance_warping": true,
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 192,
+        "throughput_ops_per_cycle": 4.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 4755,
+        "power_uw": 1917,
+        "memory_kb": 16
+      }
+    },
+    "memory_controller": {
+      "module_type": "MEMORY_INTERFACE",
+      "implementation": "ddr4_controller",
+      "count": 1,
+      "specifications": {
+        "memory_type": "DDR4",
+        "frequency_mhz": 3200,
+        "data_width_bits": 64,
+        "channels": 4
+      },
+      "performance": {
+        "latency_cycles": 20,
+        "bandwidth_gbps": 51.2,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 12000,
+        "power_uw": 2500,
+        "memory_kb": 4
+      }
+    }
+  },
+  "memory_model_version": 2,
+  "sram_blocks": [
+    {"id": "input_fifo", "unit": "DMA", "size_kb": 4, "banks": 1, "read_ports": 1, "write_ports": 1, "read_bw_gbps": 256.0, "write_bw_gbps": 256.0, "read_latency_cycles": 1, "write_latency_cycles": 1, "area_um2": 7032, "static_power_uw": 195.2, "dynamic_power_uw": 2344.0},
+    {"id": "feature_buffer", "unit": "NPU", "size_kb": 8, "banks": 4, "read_ports": 3, "write_ports": 3, "read_bw_gbps": 1024.0, "write_bw_gbps": 1024.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 14064, "static_power_uw": 390.4, "dynamic_power_uw": 4688.0},
+    {"id": "radiance_cache", "unit": "VRU", "size_kb": 8, "banks": 4, "read_ports": 2, "write_ports": 1, "read_bw_gbps": 1024.0, "write_bw_gbps": 512.0, "read_latency_cycles": 1, "write_latency_cycles": 2, "area_um2": 14064, "static_power_uw": 390.4, "dynamic_power_uw": 4688.0},
+    {"id": "weight_buffer", "unit": "NPU", "size_kb": 8, "banks": 4, "read_ports": 2, "write_ports": 1, "read_bw_gbps": 1024.0, "write_bw_gbps": 512.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 14064, "static_power_uw": 390.4, "dynamic_power_uw": 4688.0},
+    {"id": "output_fifo", "unit": "DMA", "size_kb": 4, "banks": 1, "read_ports": 1, "write_ports": 1, "read_bw_gbps": 256.0, "write_bw_gbps": 256.0, "read_latency_cycles": 1, "write_latency_cycles": 1, "area_um2": 7032, "static_power_uw": 195.2, "dynamic_power_uw": 2344.0}
+  ],
+  "memory_bindings": {
+    "SAMPLING": {
+      "read": [
+        "input_fifo"
+      ],
+      "write": [
+        "feature_buffer"
+      ]
+    },
+    "ENCODING": {
+      "read": [
+        "feature_buffer"
+      ],
+      "write": [
+        "feature_buffer"
+      ]
+    },
+    "FIELD_COMPUTATION": {
+      "read": [
+        "feature_buffer",
+        "weight_buffer"
+      ],
+      "write": [
+        "feature_buffer"
+      ]
+    },
+    "VOLUME_RENDERING": {
+      "read": [
+        "feature_buffer",
+        "radiance_cache"
+      ],
+      "write": [
+        "radiance_cache",
+        "output_fifo"
+      ]
+    },
+    "MEMORY_INTERFACE": {
+      "read": [
+        "output_fifo"
+      ],
+      "write": [
+        "input_fifo"
+      ]
+    }
+  },
+  "interconnect": {
+    "topology": "bus",
+    "protocol": "AXI4",
+    "specifications": {
+      "data_width_bits": 512,
+      "address_width_bits": 64,
+      "max_outstanding_transactions": 16
+    },
+    "performance": {
+      "latency_cycles": 2,
+      "bandwidth_gbps": 64.0
+    },
+    "resources": {
+      "area_um2": 5000,
+      "power_uw": 150
+    }
+  },
+  "memory_hierarchy": {
+    "l1_cache": {
+      "size_kb": 32,
+      "associativity": 4,
+      "line_size_bytes": 64,
+      "latency_cycles": 1
+    },
+    "l2_cache": {
+      "size_kb": 512,
+      "associativity": 8,
+      "line_size_bytes": 64,
+      "latency_cycles": 10
+    },
+    "main_memory": {
+      "type": "DDR4",
+      "size_gb": 16,
+      "bandwidth_gbps": 51.2,
+      "latency_cycles": 200
+    }
+  },
+  "operator_mapping": {
+    "SAMPLING": "sampling_unit",
+    "HASH_ENCODE": "address_generation",
+    "POSITIONAL_ENCODE": "address_generation",
+    "ENCODING": "address_generation",
+    "FIELD_COMPUTATION": "npu",
+    "MLP": "npu",
+    "BLENDING": "volume_rendering_unit",
+    "VOLUME_RENDERING": "volume_rendering_unit",
+    "MEMORY_ACCESS": "memory_controller"
+  },
+  "system_specifications": {
+    "target_frequency_mhz": 1000,
+    "supply_voltage_v": 1.0,
+    "technology_node_nm": 28,
+    "target_fps": 30,
+    "max_power_budget_mw": 500,
+    "max_area_budget_mm2": 10,
+    "sram_io": {
+      "granule_bytes": 64,
+      "read_bw_gbps": 1024.0,
+      "write_bw_gbps": 1024.0,
+      "read_latency_cycles": 2,
+      "write_latency_cycles": 2
+    }
+  },
+  "validation_metrics": {
+    "modeling_accuracy_percent": 8.28,
+    "reference_area_mm2": 0.33,
+    "reference_fps": 326.4
+  }
+}

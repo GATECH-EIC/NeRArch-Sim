@@ -1,0 +1,163 @@
+{
+  "accelerator_name": "NeuRex-Server",
+  "accelerator_type": "Neural Rendering Accelerator",
+  "hardware_modules": {
+    "sampling_unit": {
+      "module_type": "SAMPLING",
+      "implementation": "uniform_sampler",
+      "count": 4,
+      "performance": {
+        "latency_cycles": 4,
+        "throughput_ops_per_cycle": 8.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 12000,
+        "power_uw": 3600
+      }
+    },
+    "systolic_array": {
+      "module_type": "FIELD_COMPUTATION",
+      "implementation": "systolic_array",
+      "count": 16,
+      "specifications": {
+        "array_size": "32x32",
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 37,
+        "throughput_ops_per_cycle": 1024.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 540000,
+        "power_uw": 190000
+      }
+    },
+    "interpolation_unit": {
+      "module_type": "VOLUME_RENDERING",
+      "implementation": "interpolation_compute",
+      "count": 64,
+      "specifications": {},
+      "performance": {
+        "latency_cycles": 4,
+        "throughput_ops_per_cycle": 1.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 17371,
+        "power_uw": 5940
+      }
+    },
+    "index_generation_unit": {
+      "module_type": "ENCODING",
+      "implementation": "index_generator",
+      "count": 64,
+      "specifications": {},
+      "performance": {
+        "latency_cycles": 6,
+        "throughput_ops_per_cycle": 1.0,
+        "max_frequency_mhz": 1000
+      },
+      "resources": {
+        "area_um2": 48563,
+        "power_uw": 20940
+      }
+    }
+  },
+  "memory_model_version": 2,
+  "sram_blocks": [
+    {"id": "weight_buffer", "unit": "TCE", "size_kb": 20, "banks": 4, "read_ports": 2, "write_ports": 1, "read_bw_gbps": 1024.0, "write_bw_gbps": 256.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 35160, "static_power_uw": 976.0, "dynamic_power_uw": 11720.0},
+    {"id": "input_buffer0", "unit": "TCE", "size_kb": 1024, "banks": 16, "read_ports": 2, "write_ports": 2, "read_bw_gbps": 2048.0, "write_bw_gbps": 2048.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 1800192, "static_power_uw": 49971.2, "dynamic_power_uw": 600064.0},
+    {"id": "input_buffer1", "unit": "TCE", "size_kb": 1024, "banks": 16, "read_ports": 2, "write_ports": 2, "read_bw_gbps": 2048.0, "write_bw_gbps": 2048.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 1800192, "static_power_uw": 49971.2, "dynamic_power_uw": 600064.0},
+    {"id": "output_buffer0", "unit": "TCE", "size_kb": 1024, "banks": 16, "read_ports": 2, "write_ports": 2, "read_bw_gbps": 2048.0, "write_bw_gbps": 2048.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 1800192, "static_power_uw": 49971.2, "dynamic_power_uw": 600064.0},
+    {"id": "output_buffer1", "unit": "TCE", "size_kb": 1024, "banks": 16, "read_ports": 2, "write_ports": 2, "read_bw_gbps": 2048.0, "write_bw_gbps": 2048.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 1800192, "static_power_uw": 49971.2, "dynamic_power_uw": 600064.0},
+    {"id": "position_buffer0", "unit": "EE", "size_kb": 96, "banks": 8, "read_ports": 2, "write_ports": 1, "read_bw_gbps": 512.0, "write_bw_gbps": 256.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 168768, "static_power_uw": 4684.8, "dynamic_power_uw": 56256.0},
+    {"id": "position_buffer1", "unit": "EE", "size_kb": 96, "banks": 8, "read_ports": 2, "write_ports": 1, "read_bw_gbps": 512.0, "write_bw_gbps": 256.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 168768, "static_power_uw": 4684.8, "dynamic_power_uw": 56256.0},
+    {"id": "grid_cache", "unit": "EE", "size_kb": 64, "banks": 16, "read_ports": 2, "write_ports": 1, "read_bw_gbps": 1024.0, "write_bw_gbps": 512.0, "read_latency_cycles": 1, "write_latency_cycles": 2, "area_um2": 112512, "static_power_uw": 3123.2, "dynamic_power_uw": 37504.0},
+    {"id": "subgrid_buffer0", "unit": "EE", "size_kb": 128, "banks": 8, "read_ports": 2, "write_ports": 1, "read_bw_gbps": 512.0, "write_bw_gbps": 256.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 224256, "static_power_uw": 6246.4, "dynamic_power_uw": 75008.0},
+    {"id": "subgrid_buffer1", "unit": "EE", "size_kb": 128, "banks": 8, "read_ports": 2, "write_ports": 1, "read_bw_gbps": 512.0, "write_bw_gbps": 256.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 224256, "static_power_uw": 6246.4, "dynamic_power_uw": 75008.0},
+    {"id": "request_buffer", "unit": "EE", "size_kb": 16, "banks": 4, "read_ports": 1, "write_ports": 1, "read_bw_gbps": 256.0, "write_bw_gbps": 256.0, "read_latency_cycles": 1, "write_latency_cycles": 1, "area_um2": 28128, "static_power_uw": 780.8, "dynamic_power_uw": 9376.0}
+  ],
+  "memory_bindings": {
+    "SAMPLING": {
+      "read": [
+        "position_buffer0"
+      ],
+      "write": [
+        "position_buffer1",
+        "request_buffer"
+      ]
+    },
+    "ENCODING": {
+      "read": [
+        "position_buffer1",
+        "request_buffer",
+        "grid_cache",
+        "subgrid_buffer0",
+        "subgrid_buffer1"
+      ],
+      "write": [
+        "input_buffer0"
+      ]
+    },
+    "FIELD_COMPUTATION": {
+      "read": [
+        "input_buffer0",
+        "input_buffer1",
+        "weight_buffer"
+      ],
+      "write": [
+        "output_buffer0",
+        "output_buffer1"
+      ]
+    },
+    "VOLUME_RENDERING": {
+      "read": [
+        "output_buffer0",
+        "output_buffer1"
+      ],
+      "write": [
+        "position_buffer0"
+      ]
+    }
+  },
+  "memory_hierarchy": {
+    "l1_cache": {
+      "size_kb": 64,
+      "associativity": 8,
+      "line_size_bytes": 64,
+      "latency_cycles": 1
+    },
+    "l2_cache": {
+      "size_kb": 2048,
+      "associativity": 16,
+      "line_size_bytes": 64,
+      "latency_cycles": 10
+    },
+    "main_memory": {
+      "type": "HBM2",
+      "size_gb": 16,
+      "bandwidth_gbps": 512.0,
+      "latency_cycles": 200
+    }
+  },
+  "system_specifications": {
+    "target_frequency_mhz": 1000,
+    "technology_node_nm": 28,
+    "target_fps": 30,
+    "sram_io": {
+      "granule_bytes": 64,
+      "read_bw_gbps": 2048.0,
+      "write_bw_gbps": 2048.0,
+      "read_latency_cycles": 2,
+      "write_latency_cycles": 2
+    }
+  },
+  "validation_metrics": {
+    "modeling_accuracy_percent": 9.33,
+    "reference_area_mm2": 21.37,
+    "reference_power_mw": 6100,
+    "reference_fps": 19.72
+  }
+}

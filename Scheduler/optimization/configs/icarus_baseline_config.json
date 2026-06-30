@@ -1,0 +1,7 @@
+{
+  "name": "icarus_baseline",
+  "description": "Baseline run without algorithmic operator optimizations.",
+  "enabled_optimizations": [],
+  "techniques": []
+}
+

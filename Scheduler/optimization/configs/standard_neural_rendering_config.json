@@ -1,0 +1,49 @@
+{
+  "name": "standard_neural_rendering",
+  "description": "Common optimization set for generic neural rendering workloads.",
+  "enabled_optimizations": [
+    "exponential_value_reuse",
+    "restricted_hashing",
+    "early_ray_termination",
+    "low_precision_sampling",
+    "sparse_radiance_warping"
+  ],
+  "techniques": [
+    {
+      "name": "exponential_value_reuse",
+      "enabled": true,
+      "requires": {
+        "required_module_types": ["FIELD_COMPUTATION"]
+      }
+    },
+    {
+      "name": "restricted_hashing",
+      "enabled": true,
+      "requires": {
+        "required_module_types": ["ENCODING"]
+      }
+    },
+    {
+      "name": "early_ray_termination",
+      "enabled": true,
+      "requires": {
+        "required_module_types": ["VOLUME_RENDERING"]
+      }
+    },
+    {
+      "name": "low_precision_sampling",
+      "enabled": true,
+      "requires": {
+        "required_module_types": ["SAMPLING"]
+      }
+    },
+    {
+      "name": "sparse_radiance_warping",
+      "enabled": true,
+      "requires": {
+        "requires_hardware": false
+      }
+    }
+  ]
+}
+

@@ -1,0 +1,202 @@
+{
+  "accelerator_name": "4DGS",
+  "accelerator_type": "4D Gaussian Splatting Workload on GBU",
+
+  "hardware_modules": {
+    "temporal_culling_unit": {
+      "module_type": "SAMPLING",
+      "implementation": "temporal_range_filter",
+      "count": 1,
+      "specifications": {
+        "temporal_dim": "t",
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 16,
+        "throughput_ops_per_cycle": 32.0,
+        "max_frequency_mhz": 800
+      },
+      "resources": {
+        "area_um2": 8000,
+        "power_uw": 6000,
+        "memory_kb": 8
+      }
+    },
+
+    "temporal_projection_unit": {
+      "module_type": "SAMPLING",
+      "implementation": "4d_to_3d_projection",
+      "count": 1,
+      "specifications": {
+        "deformation": "linear",
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 8,
+        "throughput_ops_per_cycle": 32.0,
+        "max_frequency_mhz": 800
+      },
+      "resources": {
+        "area_um2": 12000,
+        "power_uw": 9000,
+        "memory_kb": 8
+      }
+    },
+
+    "culling_conversion_unit": {
+      "module_type": "SAMPLING",
+      "implementation": "frustum_culling_projection",
+      "count": 1,
+      "specifications": {
+        "tile_size": 16,
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 128,
+        "throughput_ops_per_cycle": 16.0,
+        "max_frequency_mhz": 800
+      },
+      "resources": {
+        "area_um2": 170000,
+        "power_uw": 140000,
+        "memory_kb": 64
+      }
+    },
+
+    "sorting_unit": {
+      "module_type": "SORTING",
+      "implementation": "bitonic_sort",
+      "count": 1,
+      "specifications": {
+        "sort_size": 1024,
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 4,
+        "throughput_ops_per_cycle": 8.0,
+        "max_frequency_mhz": 800
+      },
+      "resources": {
+        "area_um2": 14620,
+        "power_uw": 13700,
+        "memory_kb": 32
+      }
+    },
+
+    "spherical_harmonics_unit": {
+      "module_type": "FIELD_COMPUTATION",
+      "implementation": "sh_evaluation",
+      "count": 1,
+      "specifications": {
+        "degree": 4,
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 16,
+        "throughput_ops_per_cycle": 64.0,
+        "max_frequency_mhz": 800
+      },
+      "resources": {
+        "area_um2": 50000,
+        "power_uw": 30000,
+        "memory_kb": 16
+      }
+    },
+
+    "gbu_blending_unit": {
+      "module_type": "BLENDING",
+      "implementation": "gbu_row_processing",
+      "count": 4,
+      "specifications": {
+        "row_width": 256,
+        "bundle_size": 32,
+        "precision": "fp16"
+      },
+      "performance": {
+        "latency_cycles": 10,
+        "throughput_ops_per_cycle": 64.0,
+        "max_frequency_mhz": 800
+      },
+      "resources": {
+        "area_um2": 41253,
+        "power_uw": 14227,
+        "memory_kb": 32
+      }
+    }
+  },
+
+  "memory_model_version": 2,
+
+  "sram_blocks": [
+    {"id": "gaussian_input_fifo", "unit": "DMA",         "size_kb": 8,   "banks": 1, "read_ports": 1, "write_ports": 1, "read_bw_gbps": 512.0,  "write_bw_gbps": 512.0,  "read_latency_cycles": 1, "write_latency_cycles": 1, "area_um2": 14064,  "static_power_uw": 390.4,  "dynamic_power_uw": 4688.0},
+    {"id": "temporal_buffer",     "unit": "SAMPLING",     "size_kb": 64,  "banks": 8, "read_ports": 2, "write_ports": 2, "read_bw_gbps": 1024.0, "write_bw_gbps": 1024.0, "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 112512, "static_power_uw": 3123.2, "dynamic_power_uw": 37504.0},
+    {"id": "tile_list_buffer",    "unit": "SAMPLING",     "size_kb": 32,  "banks": 4, "read_ports": 2, "write_ports": 2, "read_bw_gbps": 512.0,  "write_bw_gbps": 512.0,  "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 56256,  "static_power_uw": 1561.6, "dynamic_power_uw": 18752.0},
+    {"id": "sorting_buffer",      "unit": "SORTING",      "size_kb": 64,  "banks": 8, "read_ports": 2, "write_ports": 2, "read_bw_gbps": 1024.0, "write_bw_gbps": 1024.0, "read_latency_cycles": 1, "write_latency_cycles": 1, "area_um2": 112512, "static_power_uw": 3123.2, "dynamic_power_uw": 37504.0},
+    {"id": "gfeat_buffer",        "unit": "BLENDING",     "size_kb": 128, "banks": 8, "read_ports": 2, "write_ports": 2, "read_bw_gbps": 1024.0, "write_bw_gbps": 512.0,  "read_latency_cycles": 2, "write_latency_cycles": 2, "area_um2": 224256, "static_power_uw": 6246.4, "dynamic_power_uw": 75008.0},
+    {"id": "pixel_output_buffer", "unit": "BLENDING",     "size_kb": 16,  "banks": 4, "read_ports": 1, "write_ports": 1, "read_bw_gbps": 512.0,  "write_bw_gbps": 512.0,  "read_latency_cycles": 1, "write_latency_cycles": 1, "area_um2": 28128,  "static_power_uw": 780.8,  "dynamic_power_uw": 9376.0}
+  ],
+
+  "memory_bindings": {
+    "SAMPLING": {
+      "read": ["gaussian_input_fifo"],
+      "write": ["temporal_buffer", "tile_list_buffer"]
+    },
+    "SORTING": {
+      "read": ["tile_list_buffer", "temporal_buffer"],
+      "write": ["sorting_buffer"]
+    },
+    "FIELD_COMPUTATION": {
+      "read": ["sorting_buffer"],
+      "write": ["gfeat_buffer"]
+    },
+    "BLENDING": {
+      "read": ["sorting_buffer", "gfeat_buffer"],
+      "write": ["gfeat_buffer", "pixel_output_buffer"]
+    }
+  },
+
+  "operator_mapping": {
+    "SAMPLING": "culling_conversion_unit",
+    "SORTING": "sorting_unit",
+    "FIELD_COMPUTATION": "spherical_harmonics_unit",
+    "BLENDING": "gbu_blending_unit",
+    "VOLUME_RENDERING": "gbu_blending_unit"
+  },
+
+  "interconnect": {
+    "type": "crossbar",
+    "topology": "full_mesh",
+    "performance": {
+      "latency_cycles": 2,
+      "bandwidth_gbps": 256.0
+    }
+  },
+
+  "memory_hierarchy": {
+    "l1_cache": {"size_kb": 128,  "associativity": 8,  "line_size_bytes": 64, "latency_cycles": 1},
+    "l2_cache": {"size_kb": 1024, "associativity": 16, "line_size_bytes": 64, "latency_cycles": 10},
+    "main_memory": {"type": "HBM2", "size_gb": 16, "bandwidth_gbps": 512.0, "latency_cycles": 200}
+  },
+
+  "system_specifications": {
+    "target_frequency_mhz": 800,
+    "supply_voltage_v": 0.9,
+    "technology_node_nm": 28,
+    "target_fps": 30,
+    "sram_io": {
+      "granule_bytes": 64,
+      "read_bw_gbps": 1024.0,
+      "write_bw_gbps": 1024.0,
+      "read_latency_cycles": 2,
+      "write_latency_cycles": 2
+    }
+  },
+
+  "validation_metrics": {
+    "modeling_accuracy_percent": 5.9,
+    "reference_fps": 67,
+    "reference_psnr": 33.71,
+    "evaluation_scene": "Flame Steak",
+    "host_accelerator": "GBU"
+  }
+}

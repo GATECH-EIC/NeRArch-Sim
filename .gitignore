@@ -1,0 +1,94 @@
+# ---------------------------------------------------------------------------
+# NeRArchSim .gitignore
+# Keeps datasets, trained models, run outputs, cloned dependencies, and large
+# binaries out of version control. First-party source (CLI/, Operators/,
+# Scheduler/, Instrumentation/, Hardware/examples/, WebApp/backend/,
+# WebApp/frontend/src/, scripts/, tests/) is intentionally NOT ignored.
+# ---------------------------------------------------------------------------
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+
+# C++ / CMake build artifacts
+build/
+*.so
+*.o
+*.a
+
+# Cloned third-party dependencies (set up via README, not vendored here)
+nerfstudio/
+Hardware/ramulator2/
+
+# Conda / virtual environments
+nerarchsim/
+NerArchSim/
+.venv/
+venv/
+
+# Web frontend
+WebApp/frontend/node_modules/
+WebApp/frontend/dist/
+
+# Run outputs and logs
+output_result/
+output_*/
+traces/
+render_capture/
+WebApp/_gui_runs/
+logs/
+wandb/
+wandb.txt
+output.json
+*.log
+
+# Stray transform/trace artifacts at the repo root
+execution_dag.pkl
+neural_rendering_operators_*
+*.ckpt
+
+# Datasets and installers (download separately; see Instrumentation/README.md)
+*.zip
+*.run
+selfgz*/
+nerf_synthetic/
+mip360/
+# NeRF-synthetic scenes
+chair/
+drums/
+ficus/
+hotdog/
+lego/
+materials/
+mic/
+ship/
+# Mip-NeRF 360 scenes
+bicycle/
+bonsai/
+counter/
+flowers/
+garden/
+kitchen/
+room/
+stump/
+treehill/
+flowers.txt
+treehill.txt
+
+# Large binaries / papers (not part of the source distribution)
+*.pdf
+
+# Internal/working notes (not part of the published project)
+README.txt
+CODE_REVIEW.md
+REBUTTAL_TODO.md
+roadmap.txt
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
